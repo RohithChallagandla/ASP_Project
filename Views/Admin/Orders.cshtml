@@ -1,0 +1,68 @@
+@model List<Order>
+@{
+    ViewData["Title"] = "Manage orders";
+    var current = ViewData["Status"] as string;
+}
+
+<section class="container section">
+    <h1 class="page-title">Customer orders</h1>
+    <partial name="_AdminNav" />
+
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <a class="btn btn-sm @(string.IsNullOrEmpty(current) ? "btn-brand" : "btn-outline-brand")" asp-action="Orders">All</a>
+        @foreach (var s in OrderStatus.All)
+        {
+            <a class="btn btn-sm @(current == s ? "btn-brand" : "btn-outline-brand")" asp-action="Orders" asp-route-status="@s">@s</a>
+        }
+    </div>
+
+    <div class="panel p-0">
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Total</th><th>Payment</th><th>Status</th><th>Update status</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var o in Model)
+                {
+                    var pay = o.Payments.FirstOrDefault();
+                    <tr>
+                        <td class="fw-semibold">#@o.OrderId</td>
+                        <td>@o.User.FullName<div class="small text-muted">@o.Phone</div></td>
+                        <td>@o.OrderDate.ToString("dd MMM, hh:mm tt")</td>
+                        <td>@o.TotalAmount.Money()</td>
+                        <td class="small">@(pay != null ? pay.Method + " (" + pay.Status + ")" : "-")</td>
+                        <td><span class="@OrderStatus.Css(o.Status)">@o.Status</span></td>
+                        <td>
+                            <form asp-action="UpdateStatus" asp-route-id="@o.OrderId" method="post" class="d-flex gap-1">
+                                <select name="status" class="form-select form-select-sm" aria-label="New status">
+                                    @foreach (var s in OrderStatus.All)
+                                    {
+                                        <option value="@s" selected="@(o.Status == s)">@s</option>
+                                    }
+                                </select>
+                                <button class="btn btn-sm btn-brand" type="submit">Save</button>
+                            </form>
+                        </td>
+                        <td><button class="btn btn-sm btn-link" type="button" data-bs-toggle="collapse" data-bs-target="#order-@o.OrderId">Details</button></td>
+                    </tr>
+                    <tr class="collapse" id="order-@o.OrderId">
+                        <td colspan="8" class="bg-light">
+                            <div class="small mb-2"><strong>Deliver to:</strong> @o.DeliveryAddress @if (!string.IsNullOrWhiteSpace(o.Notes)) { <span>(Note: @o.Notes)</span> }</div>
+                            <ul class="list-unstyled order-items mb-1">
+                                @foreach (var d in o.OrderDetails)
+                                {
+                                    <li><span>@d.Quantity x @d.FoodItem.Name</span><span>@((d.UnitPrice * d.Quantity).Money())</span></li>
+                                }
+                            </ul>
+                            <div class="small text-muted">Subtotal @o.Subtotal.Money(), GST @o.Tax.Money(), delivery @o.DeliveryFee.Money()</div>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="8" class="text-center text-muted py-4">No orders found.</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>

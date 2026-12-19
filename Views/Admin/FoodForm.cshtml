@@ -1,0 +1,64 @@
+@model FoodItem
+@{
+    var isEdit = Model.FoodItemId > 0;
+    ViewData["Title"] = isEdit ? "Edit food item" : "Add food item";
+}
+
+<section class="container section">
+    <h1 class="page-title">@ViewData["Title"]</h1>
+    <partial name="_AdminNav" />
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="panel">
+                <form asp-action="@(isEdit ? "EditFood" : "CreateFood")" asp-route-id="@(isEdit ? Model.FoodItemId : (int?)null)" method="post" novalidate>
+                    <input type="hidden" asp-for="FoodItemId" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label asp-for="Name" class="form-label"></label>
+                            <input asp-for="Name" class="form-control" />
+                            <span asp-validation-for="Name" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="CategoryId" class="form-label"></label>
+                            <select asp-for="CategoryId" asp-items="@(ViewBag.Categories as SelectList)" class="form-select">
+                                <option value="0">Select category</option>
+                            </select>
+                            <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Description" class="form-label"></label>
+                            <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                            <span asp-validation-for="Description" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Price" class="form-label">Price (₹)</label>
+                            <input asp-for="Price" class="form-control" type="number" step="0.01" min="1" />
+                            <span asp-validation-for="Price" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="DiscountPercent" class="form-label"></label>
+                            <input asp-for="DiscountPercent" class="form-control" type="number" min="0" max="90" />
+                            <span asp-validation-for="DiscountPercent" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="ImageUrl" class="form-label"></label>
+                            <input asp-for="ImageUrl" class="form-control" placeholder="https://..." />
+                            <div class="form-text">Paste a link to a food photo. Leave blank to show a placeholder.</div>
+                            <span asp-validation-for="ImageUrl" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12 d-flex flex-wrap gap-4">
+                            <div class="form-check"><input asp-for="IsAvailable" class="form-check-input" /><label asp-for="IsAvailable" class="form-check-label"></label></div>
+                            <div class="form-check"><input asp-for="IsFeatured" class="form-check-input" /><label asp-for="IsFeatured" class="form-check-label"></label></div>
+                        </div>
+                    </div>
+                    <div class="mt-4 d-flex gap-2">
+                        <button class="btn btn-brand" type="submit">@(isEdit ? "Save changes" : "Add to menu")</button>
+                        <a class="btn btn-outline-brand" asp-action="Foods">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>

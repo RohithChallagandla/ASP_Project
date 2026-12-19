@@ -1,0 +1,52 @@
+@model MenuVM
+@{ ViewData["Title"] = "Food menu"; }
+
+<section class="container section">
+    <h1 class="page-title">Food menu</h1>
+
+    <form method="get" asp-action="Index" class="filter-bar row g-2 mb-4">
+        <div class="col-12 col-md-5">
+            <input type="search" name="search" value="@Model.Search" class="form-control" placeholder="Search by dish, ingredient or category" aria-label="Search" />
+        </div>
+        <div class="col-6 col-md-3">
+            <select name="categoryId" class="form-select auto-submit" aria-label="Category">
+                <option value="">All categories</option>
+                @foreach (var c in Model.Categories)
+                {
+                    <option value="@c.CategoryId" selected="@(Model.CategoryId == c.CategoryId)">@c.Icon @c.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-6 col-md-2">
+            <select name="sort" class="form-select auto-submit" aria-label="Sort">
+                <option value="" selected="@(string.IsNullOrEmpty(Model.Sort))">Popular first</option>
+                <option value="price-asc" selected="@(Model.Sort == "price-asc")">Price: low to high</option>
+                <option value="price-desc" selected="@(Model.Sort == "price-desc")">Price: high to low</option>
+                <option value="name" selected="@(Model.Sort == "name")">Name A to Z</option>
+            </select>
+        </div>
+        <div class="col-12 col-md-2 d-flex gap-2">
+            <button class="btn btn-brand flex-fill" type="submit">Search</button>
+            <a class="btn btn-outline-brand" asp-action="Index" title="Clear filters"><i class="bi bi-x-lg"></i></a>
+        </div>
+    </form>
+
+    @if (Model.Items.Any())
+    {
+        <p class="text-muted small">@Model.Items.Count dishes found</p>
+        <div class="row g-4">
+            @foreach (var f in Model.Items)
+            {
+                <div class="col-sm-6 col-lg-4 col-xl-3"><partial name="_FoodCard" model="f" /></div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <h2 class="h5">No dishes match your search</h2>
+            <p class="text-muted">Try a different word, or clear the filters to see everything.</p>
+            <a class="btn btn-brand" asp-action="Index">Show full menu</a>
+        </div>
+    }
+</section>

@@ -1,0 +1,46 @@
+@model List<FoodItem>
+@{ ViewData["Title"] = "Manage food items"; }
+
+<section class="container section">
+    <h1 class="page-title">Food items</h1>
+    <partial name="_AdminNav" />
+
+    <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+        <form method="get" class="d-flex gap-2">
+            <input type="search" name="search" value="@ViewData["Search"]" class="form-control" placeholder="Search by name" aria-label="Search food items" />
+            <button class="btn btn-outline-brand" type="submit">Search</button>
+        </form>
+        <a class="btn btn-brand" asp-action="CreateFood"><i class="bi bi-plus-lg"></i> Add food item</a>
+    </div>
+
+    <div class="panel p-0">
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead><tr><th></th><th>Name</th><th>Category</th><th>Price</th><th>Discount</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+                <tbody>
+                @foreach (var f in Model)
+                {
+                    <tr>
+                        <td><img class="admin-thumb" src="@f.ImageOrDefault" alt="" /></td>
+                        <td class="fw-semibold">@f.Name @if (f.IsFeatured) { <span class="badge text-bg-warning ms-1">Featured</span> }</td>
+                        <td>@f.Category?.Name</td>
+                        <td>@f.Price.Money()</td>
+                        <td>@(f.DiscountPercent > 0 ? f.DiscountPercent + "%" : "-")</td>
+                        <td>@if (f.IsAvailable) { <span class="status status-delivered">Available</span> } else { <span class="status status-cancelled">Hidden</span> }</td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-brand" asp-action="EditFood" asp-route-id="@f.FoodItemId">Edit</a>
+                            <form asp-action="DeleteFood" asp-route-id="@f.FoodItemId" method="post" class="d-inline" onsubmit="return confirm('Delete this food item? This cannot be undone.');">
+                                <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="7" class="text-center text-muted py-4">No food items found.</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>

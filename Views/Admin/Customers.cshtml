@@ -1,0 +1,33 @@
+@model List<CustomerRow>
+@{ ViewData["Title"] = "Customers"; }
+
+<section class="container section">
+    <h1 class="page-title">Registered customers</h1>
+    <partial name="_AdminNav" />
+
+    <div class="panel p-0">
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Address</th><th>Joined</th><th>Orders</th></tr></thead>
+                <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td>@r.User.UserId</td>
+                        <td class="fw-semibold">@r.User.FullName</td>
+                        <td>@r.User.Email</td>
+                        <td>@r.User.Phone</td>
+                        <td class="small">@r.User.Address</td>
+                        <td>@r.User.CreatedAt.ToString("dd MMM yyyy")</td>
+                        <td>@r.OrderCount</td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="7" class="text-center text-muted py-4">No customers have registered yet.</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>

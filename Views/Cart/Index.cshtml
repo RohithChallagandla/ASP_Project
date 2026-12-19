@@ -1,0 +1,111 @@
+@model CartPageVM
+@{ ViewData["Title"] = "Your cart"; }
+
+<section class="container section">
+    <h1 class="page-title">Your cart</h1>
+
+    @if (!Model.Items.Any())
+    {
+        <div class="empty-state">
+            <h2 class="h5">Your cart is empty</h2>
+            <p class="text-muted">Add a few dishes from the menu and they will show up here.</p>
+            <a class="btn btn-brand" asp-controller="Menu" asp-action="Index">Browse the menu</a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="panel">
+                    @foreach (var i in Model.Items)
+                    {
+                        <div class="cart-line">
+                            <img src="@i.ImageUrl" alt="@i.Name" />
+                            <div class="flex-grow-1">
+                                <div class="fw-bold">@i.Name</div>
+                                <div class="small text-muted">@i.Price.Money() each</div>
+                                <div class="qty mt-2">
+                                    <form asp-action="Update" method="post">
+                                        <input type="hidden" name="foodItemId" value="@i.FoodItemId" />
+                                        <input type="hidden" name="quantity" value="@(i.Quantity - 1)" />
+                                        <button class="btn btn-sm btn-outline-brand" type="submit" aria-label="Decrease quantity"><i class="bi bi-dash"></i></button>
+                                    </form>
+                                    <span class="qty-value">@i.Quantity</span>
+                                    <form asp-action="Update" method="post">
+                                        <input type="hidden" name="foodItemId" value="@i.FoodItemId" />
+                                        <input type="hidden" name="quantity" value="@(i.Quantity + 1)" />
+                                        <button class="btn btn-sm btn-outline-brand" type="submit" aria-label="Increase quantity"><i class="bi bi-plus"></i></button>
+                                    </form>
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <div class="fw-bold">@i.LineTotal.Money()</div>
+                                <form asp-action="Remove" method="post" class="mt-2">
+                                    <input type="hidden" name="foodItemId" value="@i.FoodItemId" />
+                                    <button class="btn btn-link btn-sm text-danger p-0" type="submit"><i class="bi bi-trash"></i> Remove</button>
+                                </form>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="panel">
+                    <h2 class="h5 mb-3">Order summary</h2>
+                    <dl class="summary">
+                        <dt>Subtotal</dt><dd>@Model.Summary.Subtotal.Money()</dd>
+                        <dt>GST (5%)</dt><dd>@Model.Summary.Tax.Money()</dd>
+                        <dt>Delivery</dt><dd>@(Model.Summary.DeliveryFee == 0 ? "Free" : Model.Summary.DeliveryFee.Money())</dd>
+                        <dt class="total">Total</dt><dd class="total">@Model.Summary.Total.Money()</dd>
+                    </dl>
+                    @if (Model.Summary.DeliveryFee > 0)
+                    {
+                        <p class="small text-brown-soft">Add @((CartService.FreeDeliveryAbove - Model.Summary.Subtotal).Money()) more for free delivery.</p>
+                    }
+
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        <form asp-action="PlaceOrder" method="post" novalidate>
+                            <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+                            <div class="mb-3">
+                                <label asp-for="Checkout.DeliveryAddress" class="form-label"></label>
+                                <textarea asp-for="Checkout.DeliveryAddress" class="form-control" rows="3"></textarea>
+                                <span asp-validation-for="Checkout.DeliveryAddress" class="text-danger small"></span>
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="Checkout.Phone" class="form-label">Contact number</label>
+                                <input asp-for="Checkout.Phone" class="form-control" inputmode="numeric" maxlength="10" />
+                                <span asp-validation-for="Checkout.Phone" class="text-danger small"></span>
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="Checkout.Notes" class="form-label"></label>
+                                <input asp-for="Checkout.Notes" class="form-control" />
+                            </div>
+                            <fieldset class="mb-3">
+                                <legend class="form-label fs-6">Payment method</legend>
+                                @{ var methods = new[] { "Cash on Delivery", "Card (Simulated)", "UPI (Simulated)" }; }
+                                @for (var k = 0; k < methods.Length; k++)
+                                {
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="Checkout.PaymentMethod" id="pm-@k" value="@methods[k]" checked="@(Model.Checkout.PaymentMethod == methods[k])" />
+                                        <label class="form-check-label" for="pm-@k">@methods[k]</label>
+                                    </div>
+                                }
+                                <div class="form-text">Demo only. No real money is charged and no card details are collected.</div>
+                                <span asp-validation-for="Checkout.PaymentMethod" class="text-danger small"></span>
+                            </fieldset>
+                            <button class="btn btn-brand w-100 btn-lg" type="submit">Place order for @Model.Summary.Total.Money()</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <p class="text-muted">Log in to enter your delivery address and place the order. Your cart will be kept.</p>
+                        <a class="btn btn-brand w-100" asp-controller="Account" asp-action="Login" asp-route-returnUrl="/Cart">Log in to checkout</a>
+                        <a class="btn btn-link w-100" asp-controller="Account" asp-action="Register">Create an account</a>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</section>

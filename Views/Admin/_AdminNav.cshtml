@@ -1,0 +1,10 @@
+@{
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    string Active(params string[] names) => names.Contains(action) ? "active" : "";
+}
+<ul class="nav admin-nav gap-1 mb-4 flex-wrap">
+    <li class="nav-item"><a class="nav-link @Active("Index")" asp-action="Index">Dashboard</a></li>
+    <li class="nav-item"><a class="nav-link @Active("Foods", "CreateFood", "EditFood")" asp-action="Foods">Food items</a></li>
+    <li class="nav-item"><a class="nav-link @Active("Orders")" asp-action="Orders">Orders</a></li>
+    <li class="nav-item"><a class="nav-link @Active("Customers")" asp-action="Customers">Customers</a></li>
+</ul>

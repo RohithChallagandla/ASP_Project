@@ -1,0 +1,45 @@
+@model AdminDashboardVM
+@{ ViewData["Title"] = "Admin dashboard"; }
+
+<section class="container section">
+    <h1 class="page-title">Admin dashboard</h1>
+    <partial name="_AdminNav" />
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3"><div class="stat"><div class="small text-muted">Revenue (excl. cancelled)</div><div class="num">@Model.Revenue.Money()</div></div></div>
+        <div class="col-6 col-lg-3"><div class="stat"><div class="small text-muted">Orders</div><div class="num">@Model.OrderCount</div><div class="small text-brown-soft">@Model.PendingCount pending</div></div></div>
+        <div class="col-6 col-lg-3"><div class="stat"><div class="small text-muted">Food items</div><div class="num">@Model.FoodCount</div></div></div>
+        <div class="col-6 col-lg-3"><div class="stat"><div class="small text-muted">Customers</div><div class="num">@Model.CustomerCount</div></div></div>
+    </div>
+
+    <div class="panel">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 mb-0">Recent orders</h2>
+            <a class="link-brand" asp-action="Orders">Manage all orders</a>
+        </div>
+        @if (Model.RecentOrders.Any())
+        {
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Total</th><th>Status</th></tr></thead>
+                    <tbody>
+                    @foreach (var o in Model.RecentOrders)
+                    {
+                        <tr>
+                            <td>#@o.OrderId</td>
+                            <td>@o.User.FullName</td>
+                            <td>@o.OrderDate.ToString("dd MMM, hh:mm tt")</td>
+                            <td>@o.TotalAmount.Money()</td>
+                            <td><span class="@OrderStatus.Css(o.Status)">@o.Status</span></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <p class="text-muted mb-0">No orders yet. They will show up here as customers place them.</p>
+        }
+    </div>
+</section>

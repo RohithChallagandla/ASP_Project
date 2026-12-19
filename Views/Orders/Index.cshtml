@@ -1,0 +1,52 @@
+@model List<Order>
+@{ ViewData["Title"] = "My orders"; }
+
+<section class="container section">
+    <h1 class="page-title">My orders</h1>
+
+    @if (!Model.Any())
+    {
+        <div class="empty-state">
+            <h2 class="h5">No orders yet</h2>
+            <p class="text-muted">Your past orders will appear here once you place one.</p>
+            <a class="btn btn-brand" asp-controller="Menu" asp-action="Index">Order something tasty</a>
+        </div>
+    }
+    else
+    {
+        foreach (var o in Model)
+        {
+            var pay = o.Payments.FirstOrDefault();
+            <article class="panel mb-3">
+                <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+                    <div>
+                        <div class="fw-bold">Order #@o.OrderId</div>
+                        <div class="small text-muted">@o.OrderDate.ToString("dd MMM yyyy, hh:mm tt")</div>
+                    </div>
+                    <span class="@OrderStatus.Css(o.Status)">@o.Status</span>
+                </div>
+                <ul class="list-unstyled order-items">
+                    @foreach (var d in o.OrderDetails)
+                    {
+                        <li><span>@d.Quantity x @d.FoodItem.Name</span><span>@((d.UnitPrice * d.Quantity).Money())</span></li>
+                    }
+                </ul>
+                <div class="d-flex flex-wrap justify-content-between align-items-center border-top pt-2">
+                    <div class="small text-muted">
+                        @if (pay != null) { <span>@pay.Method, @pay.Status</span> }
+                        <div>Deliver to: @o.DeliveryAddress</div>
+                    </div>
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="fw-bold fs-5">@o.TotalAmount.Money()</span>
+                        @if (o.Status == OrderStatus.Pending)
+                        {
+                            <form asp-action="Cancel" asp-route-id="@o.OrderId" method="post" onsubmit="return confirm('Cancel this order?');">
+                                <button class="btn btn-sm btn-outline-danger" type="submit">Cancel order</button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            </article>
+        }
+    }
+</section>

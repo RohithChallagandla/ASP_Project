@@ -1,0 +1,86 @@
+@model HomeVM
+@{ ViewData["Title"] = "Order food online"; }
+
+<section class="hero">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <h1 class="hero-title">Biryani, dosa and dessert at your door in 30 minutes.</h1>
+                <p class="lead text-brown-soft mb-4">Pick from @Model.Categories.Sum(c => c.FoodItems.Count) dishes across @Model.Categories.Count categories. Pay by cash, card or UPI.</p>
+                <form class="hero-search" asp-controller="Menu" asp-action="Index" method="get">
+                    <i class="bi bi-search"></i>
+                    <input type="search" name="search" placeholder="Search biryani, dosa, paneer..." aria-label="Search food" />
+                    <button class="btn btn-brand" type="submit">Find food</button>
+                </form>
+                <div class="d-flex flex-wrap gap-4 mt-4 text-brown-soft small">
+                    <span><i class="bi bi-truck text-orange"></i> Free delivery over ₹500</span>
+                    <span><i class="bi bi-stopwatch text-orange"></i> 30 minute average</span>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="plate">
+                    <img src="https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=900&q=75" alt="A plate of Hyderabadi biryani" />
+                    <div class="sticker">
+                        <strong>Today's deal</strong>
+                        <span>Up to @(Model.Deals.Any() ? Model.Deals.Max(d => d.DiscountPercent) : 20)% off</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="container section">
+    <h2 class="section-title">Popular categories</h2>
+    <div class="row g-3">
+        @foreach (var c in Model.Categories)
+        {
+            <div class="col-6 col-md-4 col-lg-3">
+                <a class="category-card" asp-controller="Menu" asp-action="Index" asp-route-categoryId="@c.CategoryId">
+                    <span class="category-icon">@c.Icon</span>
+                    <span class="fw-bold">@c.Name</span>
+                    <span class="small text-muted">@c.FoodItems.Count items</span>
+                </a>
+            </div>
+        }
+    </div>
+</section>
+
+<section class="container section">
+    <div class="d-flex justify-content-between align-items-end mb-3">
+        <h2 class="section-title mb-0">Featured dishes</h2>
+        <a class="link-brand" asp-controller="Menu" asp-action="Index">See the full menu</a>
+    </div>
+    <div class="row g-4">
+        @foreach (var f in Model.Featured)
+        {
+            <div class="col-sm-6 col-lg-4"><partial name="_FoodCard" model="f" /></div>
+        }
+    </div>
+</section>
+
+@if (Model.Deals.Any())
+{
+    <section class="deals section">
+        <div class="container">
+            <h2 class="section-title text-white">Special offers</h2>
+            <p class="text-white-50">Discounts are applied automatically at checkout. Delivery is free on orders above ₹500.</p>
+            <div class="row g-4">
+                @foreach (var f in Model.Deals)
+                {
+                    <div class="col-md-6 col-lg-4"><partial name="_FoodCard" model="f" /></div>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+<section class="container section">
+    <h2 class="section-title">Why choose Rohith's Food Hub</h2>
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-3"><div class="why"><i class="bi bi-fire"></i><h3 class="h6">Cooked when you order</h3><p class="small text-muted mb-0">Nothing sits under a heat lamp. Your dish starts cooking after you pay.</p></div></div>
+        <div class="col-md-6 col-lg-3"><div class="why"><i class="bi bi-stopwatch"></i><h3 class="h6">Fast delivery</h3><p class="small text-muted mb-0">Most orders arrive within 30 minutes, packed to stay hot.</p></div></div>
+        <div class="col-md-6 col-lg-3"><div class="why"><i class="bi bi-receipt"></i><h3 class="h6">Clear pricing</h3><p class="small text-muted mb-0">See delivery and tax before you confirm. No surprises at the door.</p></div></div>
+        <div class="col-md-6 col-lg-3"><div class="why"><i class="bi bi-shield-check"></i><h3 class="h6">Safe accounts</h3><p class="small text-muted mb-0">Passwords are hashed, and order history stays private to you.</p></div></div>
+    </div>
+</section>
